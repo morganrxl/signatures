@@ -51,7 +51,7 @@ const BRANDS = {
 // ----- MAPPING photo source -----
 const PHOTO_MAP = {
   yann: '110', jacques: '64', clement: '70', florian: '90',
-  anne: '49', veronique: '41',
+  anne: '49', veronique: '41', vincent: '35',
   sonia: '19', eulalie: '28', sidonie: '57',
   alexandre: '74'
 };
@@ -64,6 +64,7 @@ const MEMBERS = [
   { id: 'florian',   brand: 'KP',  nom: 'Florian LE FUR',   role: 'Directeur Technique',                     email: 'florian@karreprod.com',     tel: '+33 6 08 07 18 19', photoId: 'florian' },
   { id: 'anne',      brand: 'KP',  nom: 'Anne JOUANNE',     role: 'Directrice Administrative et Financière', email: 'anne@karreprod.com',        tel: '+33 6 62 21 60 61', photoId: 'anne' },
   { id: 'veronique', brand: 'KP',  nom: 'Véronique DURAND', role: 'Assistante de projet',                    email: 'veronique@karreprod.com',   tel: '+33 6 64 69 20 77', photoId: 'veronique' },
+  { id: 'vincent',   brand: 'KP',  nom: 'Vincent RICHARD',  role: 'Directeur de la Photographie',            email: 'vincent@karreprod.com',     tel: '+33 6 08 57 34 43', photoId: 'vincent' },
   { id: 'sonia',     brand: 'TDN', nom: 'Sonia ROUXEL',     role: 'Event Designer',                          email: 'sonia@tomberdesnues.com',   tel: '+33 6 03 43 07 76', photoId: 'sonia' },
   { id: 'eulalie',   brand: 'TDN', nom: 'Eulalie BEYSSEN',  role: 'Event Designer',                          email: 'eulalie@tomberdesnues.com', tel: '+33 6 15 08 27 31', photoId: 'eulalie' },
   { id: 'sidonie',   brand: 'TDN', nom: 'Sidonie BRASSART', role: 'Assistante de projet',                    email: 'sidonie@tomberdesnues.com', tel: '+33 7 83 73 95 96', photoId: 'sidonie' },
@@ -87,7 +88,7 @@ function ensureDirs() {
 // Override possible si une photo a un cadrage particulier.
 const CROP_POSITION = {
   yann: 'top', jacques: 'top', clement: 'top', florian: 'top',
-  anne: 'top', veronique: 'top',
+  anne: 'top', veronique: 'top', vincent: 'top',
   sonia: 'top', eulalie: 'top', sidonie: 'top',
   alexandre: 'top'
 };
