@@ -12,8 +12,10 @@ Site GitHub Pages : https://morganrxl.github.io/signatures/
 
 ```
 sign/                       # source brute (hors repo, sur Desktop)
+local/
+  index.html                # liste avec boutons Copier (locale, ignorée par git, jamais publiée)
 docs/
-  index.html                # liste avec boutons Copier
+  robots.txt                # Disallow: / (pas d'indexation)
   .nojekyll
   assets/                   # photos JPG grayscale + logos PNG
   signatures/               # 11 .html standalone, HTML inline pour copier-coller mail

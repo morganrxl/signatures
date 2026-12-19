@@ -6,7 +6,7 @@ const path = require('path');
 const sharp = require('sharp');
 
 const BASE_URL = 'https://morganrxl.github.io/signatures';
-const SRC_DIR = '/Users/morganrouxel/Desktop/sign';
+const SRC_DIR = process.env.SIGNATURES_SRC_DIR || path.join(require('os').homedir(), 'Desktop', 'sign');
 const DOCS_DIR = path.join(__dirname, 'docs');
 const ASSETS_DIR = path.join(DOCS_DIR, 'assets');
 const SIG_DIR = path.join(DOCS_DIR, 'signatures');
@@ -400,6 +400,7 @@ ${variantsHtml}
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only">
 <meta name="supported-color-schemes" content="light only">
@@ -449,6 +450,7 @@ function buildIndex() {
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Signatures email — Karré Prod / Tomber des Nues / Piano Service</title>
 <style>
@@ -623,8 +625,12 @@ async function readAssetDims() {
     console.log(`  signatures/${m.id}.html`);
   }
 
-  console.log('6. index.html + .nojekyll');
-  fs.writeFileSync(path.join(DOCS_DIR, 'index.html'), buildIndex());
+  // L'index (annuaire de toute l'équipe) reste en local, hors de docs/ publié sur GitHub Pages.
+  console.log('6. local/index.html + robots.txt + .nojekyll');
+  const LOCAL_DIR = path.join(__dirname, 'local');
+  fs.mkdirSync(LOCAL_DIR, { recursive: true });
+  fs.writeFileSync(path.join(LOCAL_DIR, 'index.html'), buildIndex());
+  fs.writeFileSync(path.join(DOCS_DIR, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
   fs.writeFileSync(path.join(DOCS_DIR, '.nojekyll'), '');
 
   console.log('Build terminé.');

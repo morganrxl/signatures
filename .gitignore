@@ -3,3 +3,11 @@ node_modules/
 
 # Local editor config (added by ccusage ticker setup)
 .vscode/
+
+# Annuaire local des signatures (jamais publié)
+local/
+
+# Secrets
+.env
+.env.*
+!.env.example
