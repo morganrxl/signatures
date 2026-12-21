@@ -9,7 +9,11 @@ const BASE_URL = 'https://morganrxl.github.io/signatures';
 const SRC_DIR = process.env.SIGNATURES_SRC_DIR || path.join(require('os').homedir(), 'Desktop', 'sign');
 const DOCS_DIR = path.join(__dirname, 'docs');
 const ASSETS_DIR = path.join(DOCS_DIR, 'assets');
-const SIG_DIR = path.join(DOCS_DIR, 'signatures');
+// Pages de signature (avec les mobiles) : générées hors de docs/, qui est public
+// sur GitHub Pages. local/site/ est publié sur le site protégé (Cloudflare Pages
+// derrière Cloudflare Access). docs/ ne garde que les images chargées par les mails.
+const SITE_DIR = path.join(__dirname, 'local', 'site');
+const SIG_DIR = path.join(SITE_DIR, 'signatures');
 
 // ----- BRANDS -----
 const BRANDS = {
@@ -57,24 +61,15 @@ const PHOTO_MAP = {
 };
 
 // ----- MEMBERS -----
-const MEMBERS = [
-  { id: 'yann',      brand: 'KP',  nom: 'Yann ROUXEL',      role: 'Directeur Général',                       email: 'yann@karreprod.com',        tel: '+33 6 00 00 00 00', photoId: 'yann' },
-  { id: 'jacques',   brand: 'KP',  nom: 'Jacques KLOPOCKI', role: 'Directeur Associé',                       email: 'jacques@karreprod.com',     tel: '+33 6 00 00 00 00', photoId: 'jacques' },
-  { id: 'clement',   brand: 'KP',  nom: 'Clément LE FUR',   role: 'Directeur Technique',                     email: 'clement@karreprod.com',     tel: '+33 6 00 00 00 00', photoId: 'clement' },
-  { id: 'florian',   brand: 'KP',  nom: 'Florian LE FUR',   role: 'Directeur Technique',                     email: 'florian@karreprod.com',     tel: '+33 6 00 00 00 00', photoId: 'florian' },
-  { id: 'anne',      brand: 'KP',  nom: 'Anne JOUANNE',     role: 'Directrice Administrative et Financière', email: 'anne@karreprod.com',        tel: '+33 6 00 00 00 00', photoId: 'anne' },
-  { id: 'veronique', brand: 'KP',  nom: 'Véronique DURAND', role: 'Assistante de projet',                    email: 'veronique@karreprod.com',   tel: '+33 6 00 00 00 00', photoId: 'veronique' },
-  { id: 'vincent',   brand: 'KP',  nom: 'Vincent RICHARD',  role: 'Directeur de la Photographie',            email: 'vincent@karreprod.com',     tel: '+33 6 00 00 00 00', photoId: 'vincent' },
-  { id: 'sonia',     brand: 'TDN', nom: 'Sonia ROUXEL',     role: 'Event Designer',                          email: 'sonia@tomberdesnues.com',   tel: '+33 6 00 00 00 00', photoId: 'sonia' },
-  { id: 'eulalie',   brand: 'TDN', nom: 'Eulalie BEYSSEN',  role: 'Event Designer',                          email: 'eulalie@tomberdesnues.com', tel: '+33 6 00 00 00 00', photoId: 'eulalie' },
-  { id: 'sidonie',   brand: 'TDN', nom: 'Sidonie BRASSART', role: 'Assistante de projet',                    email: 'sidonie@tomberdesnues.com', tel: '+33 6 00 00 00 00', photoId: 'sidonie' },
-  { id: 'alexandre', brand: 'PS',  nom: 'Alexandre BILLON', role: 'Directeur Associé',                       email: 'alexandre@pianoservice.fr', tel: '+33 6 00 00 00 00', photoId: 'alexandre' },
-  { id: 'yann-ps',     brand: 'PS',  nom: 'Yann ROUXEL',      role: 'Directeur Général',                       email: 'yann@pianoservice.fr',      tel: '+33 6 00 00 00 00', photoId: 'yann' },
-  { id: 'yann-tdn',    brand: 'TDN', nom: 'Yann ROUXEL',      role: 'Directeur Général',                       email: 'yann@tomberdesnues.com',    tel: '+33 6 00 00 00 00', photoId: 'yann' },
-  { id: 'justine-tdn', brand: 'TDN', nom: 'Justine',          role: 'Commerciale',                             email: 'justine@tomberdesnues.com', tel: '+33 6 00 00 00 00', photo: false },
-  { id: 'justine-kp',  brand: 'KP',  nom: 'Justine',          role: 'Commerciale',                             email: 'justine@karreprod.com',     tel: '+33 6 00 00 00 00', photo: false },
-  { id: 'justine-ps',  brand: 'PS',  nom: 'Justine',          role: 'Commerciale',                             email: 'justine@pianoservice.fr',   tel: '+33 6 00 00 00 00', photo: false }
-];
+// Annuaire de l équipe (noms, rôles, e-mails, mobiles) : fichier local members.local.json,
+// ignoré par git et jamais publié (revue de sécurité du 18/12/2026, données personnelles).
+// Modèle : members.example.json.
+const MEMBERS_FILE = path.join(__dirname, "members.local.json");
+if (!fs.existsSync(MEMBERS_FILE)) {
+  console.error("members.local.json absent : copier members.example.json et le remplir (jamais commité).");
+  process.exit(1);
+}
+const MEMBERS = JSON.parse(fs.readFileSync(MEMBERS_FILE, "utf8"));
 
 // =========================================================================
 // ASSETS BUILD
@@ -426,7 +421,7 @@ function buildIndex() {
     const items = MEMBERS.filter(m => m.brand === bid).map(m => {
       const avatar = m.photo === false
         ? `<div style="width:48px;height:48px;border-radius:48px;background:${b.accent};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;flex-shrink:0;">${m.nom[0]}</div>`
-        : `<img src="assets/photo-${m.photoId}.png" width="48" height="48" style="border-radius:48px;display:block;" alt="">`;
+        : `<img src="${BASE_URL}/assets/photo-${m.photoId}.png" width="48" height="48" style="border-radius:48px;display:block;" alt="">`;
       return `
       <li style="display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #ece6e0;">
         ${avatar}
@@ -625,11 +620,10 @@ async function readAssetDims() {
     console.log(`  signatures/${m.id}.html`);
   }
 
-  // L'index (annuaire de toute l'équipe) reste en local, hors de docs/ publié sur GitHub Pages.
-  console.log('6. local/index.html + robots.txt + .nojekyll');
-  const LOCAL_DIR = path.join(__dirname, 'local');
-  fs.mkdirSync(LOCAL_DIR, { recursive: true });
-  fs.writeFileSync(path.join(LOCAL_DIR, 'index.html'), buildIndex());
+  // L'index (annuaire de toute l'équipe) et les pages restent hors de docs/ publié sur GitHub Pages.
+  console.log('6. local/site/index.html + robots.txt + .nojekyll');
+  fs.writeFileSync(path.join(SITE_DIR, 'index.html'), buildIndex());
+  fs.writeFileSync(path.join(SITE_DIR, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
   fs.writeFileSync(path.join(DOCS_DIR, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
   fs.writeFileSync(path.join(DOCS_DIR, '.nojekyll'), '');
 

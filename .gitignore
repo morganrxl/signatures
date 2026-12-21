@@ -11,3 +11,6 @@ local/
 .env
 .env.*
 !.env.example
+
+# Annuaire de l équipe avec les mobiles (jamais publié)
+members.local.json

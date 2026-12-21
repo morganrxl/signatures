@@ -18,7 +18,7 @@ docs/
   robots.txt                # Disallow: / (pas d'indexation)
   .nojekyll
   assets/                   # photos JPG grayscale + logos PNG
-  signatures/               # 11 .html standalone, HTML inline pour copier-coller mail
+                            # (pages de signature : local/site/, site protégé)
 build.js                    # script de génération
 ```
 
